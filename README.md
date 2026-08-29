@@ -18,6 +18,8 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
 - **Batch conversion**: Queue multiple files and convert them all at once
 - **In-app help**: Documentation and troubleshooting built into the Help menu
 - **Filename sanitization**: Automatically cleans filenames for tracker compatibility
+- **Audio preview**: Listen to MIDI files before converting using FluidSynth
+- **Portable builds**: Build scripts included for Windows, Linux, and macOS binaries
 
 ## Requirements
 
@@ -40,9 +42,30 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
    sudo pacman -S fluidsynth
    ```
 3. Install Python dependencies:
-   ```bash
-   pip install -e .
-   ```
+    ```bash
+    pip install -e .
+    ```
+
+## Building Portable Binaries
+
+### Linux
+```bash
+chmod +x build_linux.sh
+./build_linux.sh
+```
+
+### Windows
+```cmd
+build_windows.bat
+```
+
+### macOS
+```bash
+chmod +x build_macos.sh
+./build_macos.sh
+```
+
+The executable will be created in the `dist/` folder.
 
 ## Usage
 
@@ -115,6 +138,8 @@ May work in other trackers supporting Impulse Tracker format:
 - **Sample quality**: Uses the General MIDI SoundFont for authentic instrument sounds
 - **Timing**: Preserves original MIDI timing through tempo-aware quantization
 - **Filenames**: Special characters in filenames are automatically replaced with underscores for tracker compatibility
+- **Preview**: Click the "Preview" button to listen to a MIDI file before converting (requires FluidSynth)
+- **Builds**: Portable binaries can be built using the included scripts for Windows, Linux, and macOS
 
 ## Troubleshooting
 

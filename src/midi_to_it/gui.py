@@ -314,8 +314,12 @@ class MidiToItGui(QMainWindow):
         self.input_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.browse_input_btn = QPushButton("Browse...")
         self.browse_input_btn.clicked.connect(self._browse_input)
+        self.preview_btn = QPushButton("Preview")
+        self.preview_btn.clicked.connect(self._preview_input)
+        self.preview_btn.setEnabled(False)
         input_layout.addWidget(self.input_label, 1)
         input_layout.addWidget(self.browse_input_btn)
+        input_layout.addWidget(self.preview_btn)
         file_layout.addLayout(input_layout)
         
         # Output info (auto-generated)
@@ -532,6 +536,170 @@ class MidiToItGui(QMainWindow):
         self._update_output_label()
     
     def _browse_input(self):
+        """Browse for input file."""
+        direction = self.direction_combo.currentText()
+        if direction == "MIDI → IT":
+            file_filter = "MIDI Files (*.mid *.midi);;All Files (*)"
+            start_dir = str(Path.home())
+        else:
+            file_filter = "IT Files (*.it);;All Files (*)"
+            start_dir = str(Path.home())
+        
+        dialog = QFileDialog(
+            self,
+            f"Select {'MIDI' if direction == 'MIDI → IT' else 'IT'} File",
+            start_dir,
+            file_filter,
+        )
+        dialog.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+        dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
+        dialog.setStyleSheet("""
+            QFileDialog {
+                background-color: #ECE9D8;
+                color: #000000;
+            }
+            QFileDialog QLabel, QFileDialog QCheckBox {
+                color: #000000;
+            }
+            QFileDialog QLineEdit, QFileDialog QComboBox {
+                background-color: #FFFFFF;
+                color: #000000;
+                border: 1px solid #808080;
+                padding: 3px;
+            }
+            QFileDialog QPushButton {
+                min-width: 75px;
+                padding: 4px 10px;
+                background-color: #F0F0F0;
+                color: #000000;
+                border: 1px solid #808080;
+                border-radius: 2px;
+            }
+            QFileDialog QPushButton:hover {
+                background-color: #FFFFFF;
+            }
+            QFileDialog QListView, QFileDialog QTreeView {
+                background-color: #FFFFFF;
+                color: #000000;
+                selection-background-color: #316AC5;
+                selection-color: #FFFFFF;
+            }
+        """)
+
+        file_path = ""
+        if dialog.exec() == QFileDialog.DialogCode.Accepted:
+            selected_files = dialog.selectedFiles()
+            if selected_files:
+                file_path = selected_files[0]
+        
+        if file_path:
+            self.input_label.setText(file_path)
+            self.input_label.setToolTip(file_path)
+            self._update_output_label()
+            self.status_bar.showMessage(f"Selected: {Path(file_path).name}")
+    
+    def _preview_input(self):
+        """Preview the input file by rendering a short audio sample."""
+        input_text = self.input_label.text()
+        if input_text in ["No file selected", "No MIDI file selected", "No IT file selected"]:
+            QMessageBox.warning(self, "No File Selected", "Please select an input file first.")
+            return
+        
+        input_path = Path(input_text)
+        if not input_path.exists():
+            QMessageBox.critical(self, "File Not Found", f"Input file not found:\n{input_path}")
+            return
+        
+        direction = self.direction_combo.currentText()
+        
+        if direction == "MIDI → IT":
+            self._preview_midi(input_path)
+        else:
+            QMessageBox.information(self, "Preview",
+                "IT → MIDI preview is not yet supported. Convert the file first.")
+    
+    def _preview_midi(self, midi_path: Path):
+        """Render a short preview of a MIDI file using FluidSynth."""
+        import tempfile
+        import subprocess
+        import os
+        
+        # Check if fluidsynth is available
+        try:
+            subprocess.run(['fluidsynth', '--version'], capture_output=True, check=True)
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            QMessageBox.critical(self, "FluidSynth Not Found",
+                "FluidSynth is required for audio preview. Please install it via your package manager.")
+            return
+        
+        # Create temporary WAV file
+        temp_dir = tempfile.gettempdir()
+        preview_path = Path(temp_dir) / f"preview_{midi_path.stem}.wav"
+        
+        soundfont = self._converter.soundfont_path
+        if not soundfont.exists():
+            QMessageBox.information(self, "SoundFont Missing",
+                "SoundFont not found. Please convert a file first to download it.")
+            return
+        
+        self.status_bar.showMessage("Generating preview...")
+        QApplication.processEvents()
+        
+        try:
+            # Render first 30 seconds of MIDI to WAV
+            cmd = [
+                'fluidsynth', '-ni', str(soundfont),
+                '-F', str(preview_path),
+                '-r', '44100',
+                '-g', '1.0',
+                str(midi_path)
+            ]
+            
+            # Use a timeout to prevent hanging on long files
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            
+            if result.returncode != 0:
+                error_msg = result.stderr.strip() if result.stderr else "Unknown error"
+                QMessageBox.critical(self, "Preview Failed",
+                    f"Failed to generate preview:\n{error_msg}")
+                self.status_bar.showMessage("Preview failed")
+                return
+            
+            if not preview_path.exists() or preview_path.stat().st_size < 1000:
+                QMessageBox.warning(self, "Preview Failed",
+                    "Generated preview file is too small or empty.")
+                self.status_bar.showMessage("Preview failed")
+                return
+            
+            # Play the preview using system default
+            self._play_audio(preview_path)
+            self.status_bar.showMessage("Playing preview...")
+            
+        except subprocess.TimeoutExpired:
+            QMessageBox.warning(self, "Preview Timeout",
+                "Preview generation timed out. The MIDI file may be too long.")
+            self.status_bar.showMessage("Preview timed out")
+        except Exception as e:
+            QMessageBox.critical(self, "Preview Error",
+                f"Failed to generate preview:\n{str(e)}")
+            self.status_bar.showMessage("Preview error")
+    
+    def _play_audio(self, wav_path: Path):
+        """Play an audio file using the system's default player."""
+        import subprocess
+        import os
+        
+        try:
+            if os.name == 'nt':  # Windows
+                os.startfile(str(wav_path))
+            elif os.name == 'posix':  # Linux/macOS
+                if sys.platform == 'darwin':  # macOS
+                    subprocess.Popen(['open', str(wav_path)])
+                else:  # Linux
+                    subprocess.Popen(['xdg-open', str(wav_path)])
+        except Exception as e:
+            QMessageBox.information(self, "Preview Generated",
+                f"Preview saved to:\n{wav_path}\n\nCould not auto-play. Please open manually.")
         """Browse for input file."""
         direction = self.direction_combo.currentText()
         if direction == "MIDI → IT":
