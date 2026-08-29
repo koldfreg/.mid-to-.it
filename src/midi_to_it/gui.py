@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QComboBox, QFileDialog, QProgressBar,
     QGroupBox, QCheckBox, QStatusBar, QMessageBox, QFrame, QLineEdit,
-    QListWidget, QListWidgetItem, QMenuBar, QMenu
+    QListWidget, QListWidgetItem, QMenuBar, QMenu, QSizePolicy
 )
 from PySide6.QtCore import Qt, QThread, Signal, Slot, QTimer, QPropertyAnimation, QEasingCurve, QRect
 from PySide6.QtGui import QFont, QIcon, QPixmap, QAction, QColor
@@ -24,7 +24,7 @@ def get_asset_path(name: str) -> Path:
 
 def get_app_icon() -> QIcon:
     """Load the bundled application icon in source and frozen builds."""
-    icon_path = get_asset_path("midtoit.png")
+    icon_path = get_asset_path("MID2IT_logo.png")
     return QIcon(str(icon_path)) if icon_path.exists() else QIcon()
 
 
@@ -56,7 +56,7 @@ class MidiToItGui(QMainWindow):
         super().__init__()
         self.setWindowTitle("MIDI ↔ IT Converter")
         self.setWindowIcon(get_app_icon())
-        self.setFixedSize(720, 780)
+        self.setMinimumSize(720, 780)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowCloseButtonHint)
         self.setAcceptDrops(True)
         
@@ -446,7 +446,11 @@ class MidiToItGui(QMainWindow):
         batch_layout.addLayout(batch_btn_layout)
         
         self.queue_list = QListWidget()
-        self.queue_list.setMaximumHeight(120)
+        self.queue_list.setMinimumHeight(80)
+        self.queue_list.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding
+        )
         batch_layout.addWidget(self.queue_list)
         
         batch_group.setLayout(batch_layout)
@@ -464,6 +468,8 @@ class MidiToItGui(QMainWindow):
         self.convert_all_btn.setFixedHeight(30)
         self.convert_all_btn.clicked.connect(self._on_convert_all)
         layout.addWidget(self.convert_all_btn)
+        
+        layout.addStretch(1)
         
         # Status bar
         self.status_bar = QStatusBar()

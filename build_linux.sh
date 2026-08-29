@@ -15,7 +15,7 @@ pyinstaller \
     --onefile \
     --add-data "src/midi_to_it:midi_to_it" \
     --add-data "checkmark.svg:." \
-    --add-data "midtoit.png:." \
+    --add-data "MID2IT_logo.png:." \
     --hidden-import=mido \
     --hidden-import=mido.ports \
     --hidden-import=mido.sockets \
@@ -23,7 +23,7 @@ pyinstaller \
     --hidden-import=fluidsynth \
     --collect-all=mido \
     --collect-all=numpy \
-    --icon=midtoit.png \
+    --icon=MID2IT_logo.png \
     run_gui.py
 
 echo "Build complete! Executable is in dist/ folder."
