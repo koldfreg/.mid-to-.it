@@ -133,7 +133,7 @@ class ItToMidiConverter:
         if self._progress_callback:
             self._progress_callback(message, progress)
     
-    def convert(self, it_path: Path, output_path: Path, ticks_per_beat: int = 480) -> ConversionResult:
+    def convert(self, it_path: Path, output_path: Path, song_name: str = "Converted MIDI", ticks_per_beat: int = 480) -> ConversionResult:
         """
         Convert IT module to MIDI file.
 

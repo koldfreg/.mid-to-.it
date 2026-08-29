@@ -428,35 +428,7 @@ class MidiToItGui(QMainWindow):
         options_group.setLayout(options_layout)
         layout.addWidget(options_group)
         
-        # Batch queue
-        batch_group = QGroupBox("Batch Queue")
-        batch_layout = QVBoxLayout()
-        
-        batch_btn_layout = QHBoxLayout()
-        self.add_to_queue_btn = QPushButton("Add to Queue")
-        self.add_to_queue_btn.clicked.connect(self._add_to_queue)
-        self.remove_from_queue_btn = QPushButton("Remove")
-        self.remove_from_queue_btn.clicked.connect(self._remove_from_queue)
-        self.clear_queue_btn = QPushButton("Clear")
-        self.clear_queue_btn.clicked.connect(self._clear_queue)
-        batch_btn_layout.addWidget(self.add_to_queue_btn)
-        batch_btn_layout.addWidget(self.remove_from_queue_btn)
-        batch_btn_layout.addWidget(self.clear_queue_btn)
-        batch_btn_layout.addStretch()
-        batch_layout.addLayout(batch_btn_layout)
-        
-        self.queue_list = QListWidget()
-        self.queue_list.setMinimumHeight(80)
-        self.queue_list.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Expanding
-        )
-        batch_layout.addWidget(self.queue_list)
-        
-        batch_group.setLayout(batch_layout)
-        layout.addWidget(batch_group)
-        
-        # Convert button
+        # Convert buttons
         self.convert_btn = QPushButton("Convert")
         self.convert_btn.setObjectName("convertButton")
         self.convert_btn.setFixedHeight(35)
@@ -464,14 +436,14 @@ class MidiToItGui(QMainWindow):
         self.convert_btn.clicked.connect(self._on_convert)
         layout.addWidget(self.convert_btn)
         
-        self.convert_all_btn = QPushButton("Convert All in Queue")
-        self.convert_all_btn.setFixedHeight(30)
-        self.convert_all_btn.clicked.connect(self._on_convert_all)
-        layout.addWidget(self.convert_all_btn)
+        self.convert_multiple_btn = QPushButton("Convert Multiple Files...")
+        self.convert_multiple_btn.setFixedHeight(30)
+        self.convert_multiple_btn.clicked.connect(self._on_convert_multiple)
+        layout.addWidget(self.convert_multiple_btn)
         
         layout.addStretch(1)
         
-        # Status bar
+        # Progress bar
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
         self.status_bar.showMessage("Ready")
@@ -480,9 +452,9 @@ class MidiToItGui(QMainWindow):
         self._converter = MidiToItConverter()
         self._it_converter = ItToMidiConverter()
         
-        # Batch queue
-        self._batch_queue = []
-        self._batch_mode = False
+        # Batch conversion state
+        self._batch_files = []
+        self._batch_index = 0
         
         # Animation state
         self._animating = False
@@ -634,7 +606,7 @@ class MidiToItGui(QMainWindow):
         </ol>
         
         <h3>Batch Conversion</h3>
-        <p>Use File → Add to Queue to add multiple files, then click Convert All.</p>
+        <p>Click "Convert Multiple Files..." to select multiple files at once (use CTRL+click to select several files). The converter will process them all with the same settings.</p>
         
         <h3>Tips</h3>
         <ul>
@@ -863,6 +835,8 @@ class MidiToItGui(QMainWindow):
         except Exception as e:
             QMessageBox.information(self, "Preview Generated",
                 f"Preview saved to:\n{wav_path}\n\nCould not auto-play. Please open manually.")
+    
+    def _browse_input(self):
         """Browse for input file."""
         direction = self.direction_combo.currentText()
         if direction == "MIDI → IT":
@@ -950,105 +924,132 @@ class MidiToItGui(QMainWindow):
         self.output_label.setText(f"→ {output_path.name}")
         self.output_label.setToolTip(str(output_path))
     
-    def _add_to_queue(self):
-        """Add current file to batch queue."""
-        input_text = self.input_label.text()
-        if input_text in ["No file selected", "No MIDI file selected", "No IT file selected"]:
-            QMessageBox.warning(self, "No File Selected", "Please select an input file first.")
-            return
-        
-        input_path = Path(input_text)
-        if not input_path.exists():
-            QMessageBox.critical(self, "File Not Found", f"Input file not found:\n{input_path}")
-            return
-        
+    def _on_convert_multiple(self):
+        """Convert multiple files using multi-file selection dialog (CTRL+click supported)."""
         direction = self.direction_combo.currentText()
+        if direction == "MIDI → IT":
+            file_filter = "MIDI Files (*.mid *.midi);;All Files (*)"
+        else:
+            file_filter = "IT Files (*.it);;All Files (*)"
+        
+        dialog = QFileDialog(
+            self,
+            "Select Files to Convert",
+            str(Path.home()),
+            file_filter,
+        )
+        dialog.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+        dialog.setFileMode(QFileDialog.FileMode.ExistingFiles)
+        dialog.setStyleSheet("""
+            QFileDialog {
+                background-color: #ECE9D8;
+                color: #000000;
+            }
+            QFileDialog QLabel, QFileDialog QCheckBox {
+                color: #000000;
+            }
+            QFileDialog QLineEdit, QFileDialog QComboBox {
+                background-color: #FFFFFF;
+                color: #000000;
+                border: 1px solid #808080;
+                padding: 3px;
+            }
+            QFileDialog QPushButton {
+                min-width: 75px;
+                padding: 4px 10px;
+                background-color: #F0F0F0;
+                color: #000000;
+                border: 1px solid #808080;
+                border-radius: 2px;
+            }
+            QFileDialog QPushButton:hover {
+                background-color: #FFFFFF;
+            }
+            QFileDialog QListView, QFileDialog QTreeView {
+                background-color: #FFFFFF;
+                color: #000000;
+                selection-background-color: #316AC5;
+                selection-color: #FFFFFF;
+            }
+        """)
+
+        selected_files = []
+        if dialog.exec() == QFileDialog.DialogCode.Accepted:
+            selected_files = dialog.selectedFiles()
+        
+        if not selected_files:
+            return
+        
+        # Get common settings
         custom_name = self.custom_output_edit.text().strip()
         song_name = self.song_name_edit.text().strip() or "Converted MIDI"
-        
-        if custom_name:
-            if direction == "MIDI → IT":
-                output_path = get_downloads_folder() / f"{custom_name}.it"
-            else:
-                output_path = get_downloads_folder() / f"{custom_name}.mid"
-        else:
-            if direction == "MIDI → IT":
-                output_path = auto_output_path(input_path, "midi_to_it")
-            else:
-                output_path = auto_output_path(input_path, "it_to_midi")
         
         if direction == "MIDI → IT":
             converter = self._converter
         else:
             converter = self._it_converter
         
-        self._batch_queue.append({
-            'input': input_path,
-            'output': output_path,
-            'song_name': song_name,
-            'converter': converter,
-            'direction': direction
-        })
-        
-        self.queue_list.addItem(f"{input_path.name} → {output_path.name}")
-        self.status_bar.showMessage(f"Added to queue: {input_path.name}")
-    
-    def _remove_from_queue(self):
-        """Remove selected item from queue."""
-        current_row = self.queue_list.currentRow()
-        if current_row >= 0:
-            self.queue_list.takeItem(current_row)
-            del self._batch_queue[current_row]
-    
-    def _clear_queue(self):
-        """Clear the batch queue."""
-        self.queue_list.clear()
-        self._batch_queue.clear()
-    
-    def _on_convert_all(self):
-        """Convert all files in the batch queue."""
-        if not self._batch_queue:
-            QMessageBox.information(self, "Queue Empty", "The batch queue is empty.")
-            return
-        
-        self._batch_mode = True
+        # Start batch conversion
+        self._batch_files = [
+            {
+                'input': Path(f),
+                'custom_name': custom_name,
+                'song_name': song_name,
+                'converter': converter,
+                'direction': direction
+            }
+            for f in selected_files
+        ]
         self._batch_index = 0
-        self._process_batch_queue()
+        self._process_next_batch_file()
     
-    def _process_batch_queue(self):
-        """Process the next file in the batch queue."""
-        if self._batch_index >= len(self._batch_queue):
-            self._batch_mode = False
+    def _process_next_batch_file(self):
+        """Process the next file in the batch."""
+        if self._batch_index >= len(self._batch_files):
             self._stop_animations()
+            self.setEnabled(True)
+            self.convert_btn.setText("Convert")
+            self.progress_bar.setVisible(False)
             QMessageBox.information(self, "Batch Complete", 
-                f"Converted {len(self._batch_queue)} files successfully!")
+                f"Converted {len(self._batch_files)} files successfully!")
             return
         
-        item = self._batch_queue[self._batch_index]
+        item = self._batch_files[self._batch_index]
         self._batch_index += 1
         
+        input_path = item['input']
+        direction = item['direction']
+        custom_name = item['custom_name']
+        song_name = item['song_name']
+        converter = item['converter']
+        
+        if custom_name:
+            if direction == "MIDI → IT":
+                output_path = get_downloads_folder() / f"{custom_name}_{self._batch_index}.it"
+            else:
+                output_path = get_downloads_folder() / f"{custom_name}_{self._batch_index}.mid"
+        else:
+            if direction == "MIDI → IT":
+                output_path = auto_output_path(input_path, "midi_to_it")
+            else:
+                output_path = auto_output_path(input_path, "it_to_midi")
+        
         self.setEnabled(False)
-        self.convert_btn.setText(f"Converting ({self._batch_index}/{len(self._batch_queue)})...")
+        self.convert_btn.setText(f"Converting ({self._batch_index}/{len(self._batch_files)})...")
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
-        self.status_bar.showMessage(f"Processing: {item['input'].name}")
+        self.status_bar.showMessage(f"Processing: {input_path.name}")
         
-        # Start animations
         self._start_animations()
         
-        self._worker = ConversionWorker(
-            item['converter'], 
-            item['input'], 
-            item['output'], 
-            item['song_name']
-        )
+        self._worker = ConversionWorker(converter, input_path, output_path, song_name)
         self._worker.progress_updated.connect(self._on_progress_updated)
-        self._worker.conversion_finished.connect(self._on_batch_item_finished)
+        self._worker.conversion_finished.connect(self._on_batch_file_finished)
         self._worker.start()
     
     @Slot(object)
-    def _on_batch_item_finished(self, result):
-        """Handle completion of a batch queue item."""
+    def _on_batch_file_finished(self, result):
+        """Handle completion of a batch file."""
         if result.success:
             self.status_bar.showMessage(f"Done: {result.output_path.name}")
         else:
@@ -1056,8 +1057,8 @@ class MidiToItGui(QMainWindow):
             QMessageBox.warning(self, "Batch Item Failed",
                 f"Failed to convert:\n{result.error_message}")
         
-        # Process next item
-        self._process_batch_queue()
+        # Process next file
+        self._process_next_batch_file()
     
     def _on_convert(self):
         """Handle convert button click."""
@@ -1117,8 +1118,8 @@ class MidiToItGui(QMainWindow):
     @Slot(object)
     def _on_conversion_finished(self, result):
         """Handle conversion completion."""
-        if self._batch_mode:
-            self._on_batch_item_finished(result)
+        if self._batch_files:
+            self._on_batch_file_finished(result)
             return
         
         # Stop animations
