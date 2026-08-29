@@ -7,7 +7,6 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
 ## Features
 
 - **Bidirectional conversion**: MIDI → IT (with samples), IT → MIDI (notes, CC, tempo, programs)
-- **XP-style interface**: Classic Windows XP look and feel
 - **Automatic SoundFont handling**: Bundled FluidR3_GM.sf2 with automatic download if missing
 - **Smart sample extraction**: Extracts only the instruments actually used in the MIDI file
 - **CC support**: Exports volume, pan, expression, and modulation wheel data
