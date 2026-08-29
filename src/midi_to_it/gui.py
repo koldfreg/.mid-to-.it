@@ -9,8 +9,8 @@ from PySide6.QtWidgets import (
     QGroupBox, QCheckBox, QStatusBar, QMessageBox, QFrame, QLineEdit,
     QListWidget, QListWidgetItem, QMenuBar, QMenu
 )
-from PySide6.QtCore import Qt, QThread, Signal, Slot
-from PySide6.QtGui import QFont, QIcon, QPixmap, QAction
+from PySide6.QtCore import Qt, QThread, Signal, Slot, QTimer, QPropertyAnimation, QEasingCurve, QRect
+from PySide6.QtGui import QFont, QIcon, QPixmap, QAction, QColor
 
 from .converter import MidiToItConverter, ItToMidiConverter, auto_output_path, get_downloads_folder
 from .midi_parser import parse_midi
@@ -66,7 +66,7 @@ class MidiToItGui(QMainWindow):
                 background-color: #D7D4C8;
             }
             QWidget {
-                color: #1A2433;
+                color: #000000;
                 font-family: "DejaVu Sans", "Trebuchet MS", sans-serif;
                 font-size: 12px;
             }
@@ -86,12 +86,12 @@ class MidiToItGui(QMainWindow):
                 font-size: 11px;
             }
             QLabel#fieldLabel {
-                color: #34445A;
+                color: #000000;
                 font-weight: bold;
             }
             QGroupBox {
                 font-weight: bold;
-                color: #173E78;
+                color: #000000;
                 background-color: #E9E7DE;
                 border: 1px solid #8D938F;
                 border-radius: 3px;
@@ -104,9 +104,11 @@ class MidiToItGui(QMainWindow):
                 padding: 0 5px;
                 left: 8px;
                 background-color: #D7D4C8;
+                color: #000000;
             }
             QPushButton {
                 background-color: #F6F5F0;
+                color: #000000;
                 border: 1px solid #66717D;
                 border-top-color: #FFFFFF;
                 border-left-color: #FFFFFF;
@@ -117,6 +119,7 @@ class MidiToItGui(QMainWindow):
             QPushButton:hover {
                 background-color: #FFFFFF;
                 border-color: #24558F;
+                color: #000000;
             }
             QPushButton:pressed {
                 background-color: #D9D9D4;
@@ -124,6 +127,7 @@ class MidiToItGui(QMainWindow):
                 border-left-color: #66717D;
                 border-bottom-color: #FFFFFF;
                 border-right-color: #FFFFFF;
+                color: #000000;
             }
             QPushButton:disabled {
                 background-color: #E1E0DB;
@@ -141,8 +145,13 @@ class MidiToItGui(QMainWindow):
             QPushButton#convertButton:hover {
                 background-color: #2866AA;
             }
+            QPushButton#convertButton:disabled {
+                background-color: #1E5799;
+                color: #FFFFFF;
+            }
             QComboBox {
                 background-color: #FFFFFF;
+                color: #000000;
                 border: 1px solid #77818B;
                 border-radius: 2px;
                 padding: 6px 28px 6px 8px;
@@ -150,6 +159,18 @@ class MidiToItGui(QMainWindow):
             }
             QComboBox:hover, QComboBox:focus {
                 border-color: #24558F;
+            }
+            QComboBox::drop-down {
+                width: 22px;
+                border-left: 1px solid #A9AFB4;
+                background-color: #E3E5E3;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF;
+                color: #000000;
+                border: 1px solid #64717F;
+                selection-background-color: #2B66A4;
+                selection-color: #FFFFFF;
             }
             QLineEdit {
                 background-color: #FFFFFF;
@@ -163,19 +184,8 @@ class MidiToItGui(QMainWindow):
             QLineEdit:hover, QLineEdit:focus {
                 border-color: #24558F;
             }
-            QComboBox::drop-down {
-                width: 22px;
-                border-left: 1px solid #A9AFB4;
-                background-color: #E3E5E3;
-            }
-            QComboBox QAbstractItemView {
-                background-color: #FFFFFF;
-                border: 1px solid #64717F;
-                selection-background-color: #2B66A4;
-                selection-color: #FFFFFF;
-            }
             QCheckBox {
-                color: #263544;
+                color: #000000;
                 spacing: 7px;
                 padding: 2px 0;
             }
@@ -198,51 +208,88 @@ class MidiToItGui(QMainWindow):
                 border-radius: 2px;
                 text-align: center;
                 background-color: #F8F8F6;
-                color: #1D3557;
+                color: #000000;
                 min-height: 18px;
             }
             QProgressBar::chunk {
                 background-color: #3B78B4;
                 width: 8px;
             }
+            QProgressBar#animatedProgress::chunk {
+                background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00,
+                    stop:0.6 #00FF00, stop:0.8 #0000FF, stop:1 #8B00FF);
+                width: 12px;
+                margin: 1px;
+            }
             QLabel {
-                color: #1A2433;
+                color: #000000;
             }
             QLabel#inputValue {
                 background-color: #FFFFFF;
                 border: 1px solid #8C969E;
                 border-radius: 2px;
                 padding: 7px 8px;
-                color: #25384A;
+                color: #000000;
             }
             QLabel#outputValue {
-                color: #21603C;
+                color: #000000;
                 padding: 5px 2px;
                 font-style: italic;
+            }
+            QListWidget {
+                background-color: #FFFFFF;
+                color: #000000;
+                border: 1px solid #77818B;
+                border-radius: 2px;
+            }
+            QListWidget::item {
+                padding: 4px;
+            }
+            QListWidget::item:selected {
+                background-color: #2B66A4;
+                color: #FFFFFF;
+            }
+            QMenuBar {
+                background-color: #E9E7DE;
+                color: #000000;
+            }
+            QMenuBar::item:selected {
+                background-color: #2B66A4;
+                color: #FFFFFF;
+            }
+            QMenu {
+                background-color: #E9E7DE;
+                color: #000000;
+                border: 1px solid #8D938F;
+            }
+            QMenu::item:selected {
+                background-color: #2B66A4;
+                color: #FFFFFF;
             }
             QStatusBar {
                 background-color: #E7E5DD;
                 border-top: 1px solid #A9AAA4;
-                color: #485461;
+                color: #000000;
             }
             QToolTip {
-                background-color: #FFF8C8;
-                color: #202A35;
+                background-color: #FFFFE1;
+                color: #000000;
                 border: 1px solid #8D7B35;
             }
             QMessageBox, QDialog {
                 background-color: #E9E7DE;
-                color: #172B4D;
+                color: #000000;
             }
             QMessageBox QLabel, QMessageBox QLabel#qt_msgbox_label,
             QMessageBox QLabel#qt_msgboxex_icon_label {
                 background-color: transparent;
-                color: #172B4D;
+                color: #000000;
                 font-family: "DejaVu Sans", "Trebuchet MS", sans-serif;
             }
             QMessageBox QPushButton {
                 background-color: #F6F5F0;
-                color: #173E78;
+                color: #000000;
                 border: 1px solid #607080;
                 border-top-color: #FFFFFF;
                 border-left-color: #FFFFFF;
@@ -251,7 +298,7 @@ class MidiToItGui(QMainWindow):
             }
             QMessageBox QPushButton:hover {
                 background-color: #FFFFFF;
-                color: #0B356B;
+                color: #000000;
                 border-color: #24558F;
             }
         """.replace("__CHECKMARK__", checkmark_url))
@@ -423,8 +470,22 @@ class MidiToItGui(QMainWindow):
         self._batch_queue = []
         self._batch_mode = False
         
+        # Animation state
+        self._animating = False
+        self._anim_frame = 0
+        self._anim_timer = QTimer(self)
+        self._anim_timer.setInterval(50)
+        self._anim_timer.timeout.connect(self._animation_tick)
+        self._title_timer = QTimer(self)
+        self._title_timer.setInterval(200)
+        self._title_timer.timeout.connect(self._title_animation_tick)
+        self._original_window_title = self.windowTitle()
+        self._title_emoji_index = 0
+        self._title_emojis = ["🎵", "🎶", "🎧", "🎤", "🎸", "🥁", "🎹", "🎼", "💿", "📻"]
+        
         # Progress bar
         self.progress_bar = QProgressBar()
+        self.progress_bar.setObjectName("animatedProgress")
         self.progress_bar.setVisible(False)
         layout.addWidget(self.progress_bar)
         
@@ -447,6 +508,94 @@ class MidiToItGui(QMainWindow):
         help_action = QAction("Documentation", self)
         help_action.triggered.connect(self._show_help)
         help_menu.addAction(help_action)
+    
+    def _animation_tick(self):
+        """Animation frame tick during conversion."""
+        if not self._animating:
+            return
+        
+        self._anim_frame += 1
+        
+        # Pulse the convert button
+        hue = (self._anim_frame * 8) % 360
+        color = QColor.fromHsv(hue, 200, 180)
+        self.convert_btn.setStyleSheet(f"""
+            QPushButton#convertButton {{
+                background-color: {color.name()};
+                color: #FFFFFF;
+                border-color: #0C356B;
+                border-top-color: #6FA4D9;
+                font-weight: bold;
+                font-size: 13px;
+            }}
+        """)
+        
+        if self.convert_all_btn.isVisible():
+            self.convert_all_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background-color: {color.name()};
+                    color: #FFFFFF;
+                    border: 1px solid #0C356B;
+                    font-weight: bold;
+                }}
+            """)
+    
+    def _title_animation_tick(self):
+        """Animate window title with music emojis during conversion."""
+        if not self._animating:
+            return
+        
+        emoji = self._title_emojis[self._title_emoji_index % len(self._title_emojis)]
+        self._title_emoji_index += 1
+        self.setWindowTitle(f"{emoji} {self._original_window_title} {emoji}")
+    
+    def _start_animations(self):
+        """Start conversion animations."""
+        self._animating = True
+        self._anim_frame = 0
+        self._title_emoji_index = 0
+        self._anim_timer.start()
+        self._title_timer.start()
+    
+    def _stop_animations(self):
+        """Stop conversion animations."""
+        self._animating = False
+        self._anim_timer.stop()
+        self._title_timer.stop()
+        self.setWindowTitle(self._original_window_title)
+        
+        # Reset button styles
+        self.convert_btn.setStyleSheet("""
+            QPushButton#convertButton {
+                background-color: #1E5799;
+                color: #FFFFFF;
+                border-color: #0C356B;
+                border-top-color: #6FA4D9;
+                font-weight: bold;
+                font-size: 13px;
+            }
+            QPushButton#convertButton:hover {
+                background-color: #2866AA;
+            }
+        """)
+        if self.convert_all_btn.isVisible():
+            self.convert_all_btn.setStyleSheet("""
+                QPushButton {
+                    background-color: #F6F5F0;
+                    color: #000000;
+                    border: 1px solid #66717D;
+                    border-top-color: #FFFFFF;
+                    border-left-color: #FFFFFF;
+                    border-radius: 2px;
+                    padding: 6px 14px;
+                    min-width: 92px;
+                }
+                QPushButton:hover {
+                    background-color: #FFFFFF;
+                    border-color: #24558F;
+                    color: #000000;
+                }
+            """)
     
     def _show_about(self):
         """Show about dialog."""
@@ -856,6 +1005,7 @@ class MidiToItGui(QMainWindow):
         """Process the next file in the batch queue."""
         if self._batch_index >= len(self._batch_queue):
             self._batch_mode = False
+            self._stop_animations()
             QMessageBox.information(self, "Batch Complete", 
                 f"Converted {len(self._batch_queue)} files successfully!")
             return
@@ -868,6 +1018,9 @@ class MidiToItGui(QMainWindow):
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
         self.status_bar.showMessage(f"Processing: {item['input'].name}")
+        
+        # Start animations
+        self._start_animations()
         
         self._worker = ConversionWorker(
             item['converter'], 
@@ -931,6 +1084,9 @@ class MidiToItGui(QMainWindow):
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
         self.status_bar.showMessage("Starting conversion...")
+        
+        # Start animations
+        self._start_animations()
 
         # Start worker thread
         self._worker = ConversionWorker(converter, input_path, output_path, song_name)
@@ -950,6 +1106,9 @@ class MidiToItGui(QMainWindow):
         if self._batch_mode:
             self._on_batch_item_finished(result)
             return
+        
+        # Stop animations
+        self._stop_animations()
         
         # Re-enable UI
         self.setEnabled(True)
