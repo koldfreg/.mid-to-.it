@@ -2,6 +2,8 @@
 
 A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, preserving the musical content by extracting samples from a bundled SoundFont (FluidR3_GM.sf2).
 
+> **⚠️ WORK IN PROGRESS** — This project is still under active development. Some features are incomplete or may not work correctly in all trackers. See [Known Issues](#known-issues) for details.
+
 ## Features
 
 - **Bidirectional conversion**: MIDI → IT (with samples), IT → MIDI (note data only)
@@ -11,6 +13,7 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
 - **CC support**: Exports volume, pan, expression, and modulation wheel data
 - **Auto-save**: Output files automatically saved to your Downloads folder
 - **Progress tracking**: Real-time conversion progress with detailed statistics
+- **Custom naming**: Set custom output filename and song name inside the IT module
 
 ## Requirements
 
@@ -72,12 +75,32 @@ Converted files are automatically saved to your system's Downloads folder:
 
 ## Supported Trackers
 
-The generated .IT files should work in:
+The generated .IT files are tested and work in:
+- **SchismTracker** ✓
+- **MilkyTracker** ✓ (headless rendering confirmed)
+
+May work in other trackers supporting Impulse Tracker format:
 - OpenMPT
-- SchismTracker
-- MilkyTracker
 - FamiTracker (with IT import)
-- Any tracker supporting Impulse Tracker format
+- Any IT v2.00 compatible tracker
+
+## Known Issues
+
+⚠️ **This is a work in progress. The following issues are known and may affect usability:**
+
+### Critical
+- **IT → MIDI conversion is not implemented** — Only note data can be extracted; samples and effects are not converted back
+- **MilkyTracker file loading** — Some users report "File cannot be loaded/invalid filename" errors when opening converted files directly in MilkyTracker's file browser. Headless rendering works, but GUI loading may fail depending on file path/naming
+
+### Moderate
+- **Sample data accuracy** — Extracted samples may not always perfectly match the original SoundFont due to looping/rendering approximations
+- **CC effect limits** — Only one effect can be applied per note-on event; combined CC changes (e.g., pan + modulation simultaneously) may not all be preserved
+- **Tempo effect placement** — If all 64 channels are occupied on a row, tempo effects may fail to insert
+
+### Minor
+- **Large file sizes** — IT files with many samples can be very large (50+ MB for full songs)
+- **No undo/redo** — GUI does not support conversion history
+- **Windows compatibility** — Not tested on Windows; paths and Fluidsynth integration may need adjustments
 
 ## Notes
 
@@ -99,6 +122,12 @@ Check that:
 
 ### No sound in output IT file
 Ensure your tracker is set to use the embedded samples (not external MIDI synthesis).
+
+### "File cannot be loaded/invalid filename" in MilkyTracker
+This is a known issue. Try:
+1. Moving the .it file to a path without special characters or spaces
+2. Using SchismTracker instead (fully supported)
+3. Opening the file via File → Open rather than dragging into the window
 
 ## License
 
