@@ -6,13 +6,18 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
 
 ## Features
 
-- **Bidirectional conversion**: MIDI → IT (with samples), IT → MIDI (note data only)
+- **Bidirectional conversion**: MIDI → IT (with samples), IT → MIDI (notes, CC, tempo, programs)
+- **XP-style interface**: Classic Windows XP look and feel
 - **Automatic SoundFont handling**: Bundled FluidR3_GM.sf2 with automatic download if missing
 - **Smart sample extraction**: Extracts only the instruments actually used in the MIDI file
 - **CC support**: Exports volume, pan, expression, and modulation wheel data
 - **Auto-save**: Output files automatically saved to your Downloads folder
 - **Progress tracking**: Real-time conversion progress with detailed statistics
 - **Custom naming**: Set custom output filename and song name inside the IT module
+- **Drag-and-drop**: Drop files directly onto the window for quick conversion
+- **Batch conversion**: Queue multiple files and convert them all at once
+- **In-app help**: Documentation and troubleshooting built into the Help menu
+- **Filename sanitization**: Automatically cleans filenames for tracker compatibility
 
 ## Requirements
 
@@ -63,7 +68,10 @@ This will create `input.it` in your Downloads folder.
 6. Writes a complete .IT file with patterns, instruments, and embedded samples
 
 ### IT → MIDI Conversion
-Currently extracts note data and program changes only (full IT parsing planned for future versions).
+1. Parses the IT file header and pattern data
+2. Extracts notes, instruments, CC effects, and tempo changes
+3. Reconstructs MIDI timing from IT row positions
+4. Writes a standard .MID file with all musical data preserved
 
 ## Output Location
 
@@ -76,7 +84,7 @@ Converted files are automatically saved to your system's Downloads folder:
 
 The generated .IT files are tested and work in:
 - **SchismTracker** ✓
-- **MilkyTracker** ✓ (headless rendering confirmed)
+- **MilkyTracker** ✓
 
 May work in other trackers supporting Impulse Tracker format:
 - OpenMPT
@@ -88,8 +96,8 @@ May work in other trackers supporting Impulse Tracker format:
 ⚠️ **This is a work in progress. The following issues are known and may affect usability:**
 
 ### Critical
-- **IT → MIDI conversion is not implemented** — Only note data can be extracted; samples and effects are not converted back
-- **MilkyTracker file loading** — Some users report "File cannot be loaded/invalid filename" errors when opening converted files directly in MilkyTracker's file browser. Headless rendering works, but GUI loading may fail depending on file path/naming
+- **IT → MIDI conversion is basic** — Note data, programs, tempo, and basic CC are exported, but advanced effects and instrument data may not be fully preserved
+- **MilkyTracker file loading** — Some users report "File cannot be loaded/invalid filename" errors when opening converted files directly in MilkyTracker's file browser. Workaround: use SchismTracker, or move files to paths without special characters/spaces
 
 ### Moderate
 - **Sample data accuracy** — Extracted samples may not always perfectly match the original SoundFont due to looping/rendering approximations
@@ -106,7 +114,7 @@ May work in other trackers supporting Impulse Tracker format:
 - **First run**: Will download FluidR3_GM.sf2 (~140 MB) - this happens only once
 - **Sample quality**: Uses the General MIDI SoundFont for authentic instrument sounds
 - **Timing**: Preserves original MIDI timing through tempo-aware quantization
-- **Limitations**: IT → MIDI conversion currently limited to note data only
+- **Filenames**: Special characters in filenames are automatically replaced with underscores for tracker compatibility
 
 ## Troubleshooting
 
