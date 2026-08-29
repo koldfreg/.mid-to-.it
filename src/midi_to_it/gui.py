@@ -56,7 +56,7 @@ class MidiToItGui(QMainWindow):
         super().__init__()
         self.setWindowTitle("MIDI ↔ IT Converter")
         self.setWindowIcon(get_app_icon())
-        self.setFixedSize(560, 620)
+        self.setFixedSize(720, 780)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowCloseButtonHint)
         self.setAcceptDrops(True)
         
@@ -231,11 +231,15 @@ class MidiToItGui(QMainWindow):
                 border-radius: 2px;
                 padding: 7px 8px;
                 color: #000000;
+                min-height: 20px;
             }
             QLabel#outputValue {
+                background-color: #FFFFFF;
                 color: #000000;
                 padding: 5px 2px;
                 font-style: italic;
+                min-height: 20px;
+                border-radius: 2px;
             }
             QListWidget {
                 background-color: #FFFFFF;
@@ -357,8 +361,10 @@ class MidiToItGui(QMainWindow):
         input_layout.addWidget(input_field_label)
         self.input_label = QLabel("No file selected")
         self.input_label.setObjectName("inputValue")
-        self.input_label.setMinimumWidth(255)
+        self.input_label.setMinimumWidth(300)
+        self.input_label.setMinimumHeight(24)
         self.input_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.input_label.setWordWrap(True)
         self.browse_input_btn = QPushButton("Browse...")
         self.browse_input_btn.clicked.connect(self._browse_input)
         self.preview_btn = QPushButton("Preview")
@@ -376,6 +382,8 @@ class MidiToItGui(QMainWindow):
         output_layout.addWidget(output_field_label)
         self.output_label = QLabel("Will be saved to Downloads folder")
         self.output_label.setObjectName("outputValue")
+        self.output_label.setWordWrap(True)
+        self.output_label.setMinimumHeight(20)
         output_layout.addWidget(self.output_label, 1)
         file_layout.addLayout(output_layout)
 
@@ -438,7 +446,7 @@ class MidiToItGui(QMainWindow):
         batch_layout.addLayout(batch_btn_layout)
         
         self.queue_list = QListWidget()
-        self.queue_list.setMaximumHeight(80)
+        self.queue_list.setMaximumHeight(120)
         batch_layout.addWidget(self.queue_list)
         
         batch_group.setLayout(batch_layout)
