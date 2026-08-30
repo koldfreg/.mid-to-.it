@@ -7,13 +7,160 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QComboBox, QFileDialog, QProgressBar,
     QGroupBox, QCheckBox, QStatusBar, QMessageBox, QFrame, QLineEdit,
-    QListWidget, QListWidgetItem, QMenuBar, QMenu, QSizePolicy
+    QListWidget, QListWidgetItem, QMenuBar, QMenu, QSizePolicy,
+    QDialog, QDialogButtonBox, QFormLayout, QSpinBox
 )
 from PySide6.QtCore import Qt, QThread, Signal, Slot, QTimer, QPropertyAnimation, QEasingCurve, QRect
-from PySide6.QtGui import QFont, QIcon, QPixmap, QAction, QColor
+from PySide6.QtGui import QFont, QIcon, QPixmap, QAction, QColor, QPalette
 
 from .converter import MidiToItConverter, ItToMidiConverter, auto_output_path, get_downloads_folder
 from .midi_parser import parse_midi
+
+
+THEMES = {
+    "Windows 95/98 Classic": {
+        "background": "#008080",
+        "window_bg": "#C0C0C0",
+        "text": "#000000",
+        "button_bg": "#C0C0C0",
+        "button_text": "#000000",
+        "input_bg": "#FFFFFF",
+        "border": "#808080",
+        "title_bg": "#000080",
+        "title_text": "#FFFFFF",
+        "accent": "#000080",
+        "font": "MS Sans Serif",
+        "font_size": 11,
+    },
+    "Frutiger Aero": {
+        "background": "#E0F7FA",
+        "window_bg": "#F0F8FF",
+        "text": "#1A237E",
+        "button_bg": "#4DD0E1",
+        "button_text": "#FFFFFF",
+        "input_bg": "#FFFFFF",
+        "border": "#80DEEA",
+        "title_bg": "#00BCD4",
+        "title_text": "#FFFFFF",
+        "accent": "#00E5FF",
+        "font": "Segoe UI",
+        "font_size": 10,
+    },
+    "Cyber-Y2K (Matrix)": {
+        "background": "#000000",
+        "window_bg": "#0D0D0D",
+        "text": "#00FF00",
+        "button_bg": "#001100",
+        "button_text": "#00FF00",
+        "input_bg": "#0A0A0A",
+        "border": "#00FF00",
+        "title_bg": "#000000",
+        "title_text": "#00FF00",
+        "accent": "#00FF41",
+        "font": "Courier New",
+        "font_size": 11,
+    },
+    "Vaporwave & Future Funk": {
+        "background": "#FF71CE",
+        "window_bg": "#FFFB96",
+        "text": "#01CDFE",
+        "button_bg": "#05FFA1",
+        "button_text": "#FFFB96",
+        "input_bg": "#FFFFFF",
+        "border": "#B967FF",
+        "title_bg": "#FF71CE",
+        "title_text": "#FFFFFF",
+        "accent": "#B967FF",
+        "font": "Comic Sans MS",
+        "font_size": 10,
+    },
+    "Retro Anime / City Pop": {
+        "background": "#FFB6C1",
+        "window_bg": "#FFF0F5",
+        "text": "#4B0082",
+        "button_bg": "#FF69B4",
+        "button_text": "#FFFFFF",
+        "input_bg": "#FFFFFF",
+        "border": "#FF1493",
+        "title_bg": "#FF69B4",
+        "title_text": "#FFFFFF",
+        "accent": "#FF1493",
+        "font": "Trebuchet MS",
+        "font_size": 10,
+    },
+    "Neumorphism / Liquid Metal": {
+        "background": "#E0E5EC",
+        "window_bg": "#E0E5EC",
+        "text": "#4A4A4A",
+        "button_bg": "#E0E5EC",
+        "button_text": "#4A4A4A",
+        "input_bg": "#E0E5EC",
+        "border": "#E0E5EC",
+        "title_bg": "#C0C5CE",
+        "title_text": "#2D3436",
+        "accent": "#6C5CE7",
+        "font": "Segoe UI",
+        "font_size": 10,
+    },
+    "Glitch Art & VHS": {
+        "background": "#1A1A1A",
+        "window_bg": "#2D2D2D",
+        "text": "#FF0055",
+        "button_bg": "#330011",
+        "button_text": "#FF0055",
+        "input_bg": "#1A1A1A",
+        "border": "#FF0055",
+        "title_bg": "#000000",
+        "title_text": "#00FFAA",
+        "accent": "#FFFF00",
+        "font": "VT323",
+        "font_size": 12,
+    },
+    "Windows XP Nostalgia": {
+        "background": "#5A9E5A",
+        "window_bg": "#ECE9D8",
+        "text": "#000000",
+        "button_bg": "#ECE9D8",
+        "button_text": "#000000",
+        "input_bg": "#FFFFFF",
+        "border": "#7F9DB9",
+        "title_bg": "#0054E3",
+        "title_text": "#FFFFFF",
+        "accent": "#0054E3",
+        "font": "Tahoma",
+        "font_size": 11,
+    },
+    "Early Web / GeoCities": {
+        "background": "#000080",
+        "window_bg": "#FFFF00",
+        "text": "#FF0000",
+        "button_bg": "#FF00FF",
+        "button_text": "#FFFFFF",
+        "input_bg": "#FFFFFF",
+        "border": "#00FF00",
+        "title_bg": "#FF0000",
+        "title_text": "#FFFF00",
+        "accent": "#00FF00",
+        "font": "Comic Sans MS",
+        "font_size": 11,
+    },
+    "Hardware Transparent": {
+        "background": "#B3E5FC",
+        "window_bg": "rgba(224, 247, 250, 180)",
+        "text": "#37474F",
+        "button_bg": "rgba(255, 255, 255, 100)",
+        "button_text": "#37474F",
+        "input_bg": "rgba(255, 255, 255, 200)",
+        "border": "rgba(77, 208, 225, 150)",
+        "title_bg": "rgba(0, 188, 212, 150)",
+        "title_text": "#FFFFFF",
+        "accent": "#00BCD4",
+        "font": "Segoe UI",
+        "font_size": 10,
+    },
+}
+
+DEFAULT_THEME = "Windows XP Nostalgia"
 
 
 def get_asset_path(name: str) -> Path:
@@ -60,255 +207,9 @@ class MidiToItGui(QMainWindow):
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowCloseButtonHint)
         self.setAcceptDrops(True)
         
-        checkmark_url = get_asset_path("checkmark.svg").as_posix()
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #D7D4C8;
-            }
-            QWidget {
-                color: #000000;
-                font-family: "DejaVu Sans", "Trebuchet MS", sans-serif;
-                font-size: 12px;
-            }
-            QFrame#titlePanel {
-                background-color: #173E78;
-                border: 2px solid #0B2754;
-                border-bottom-color: #7EADDF;
-            }
-            QLabel#titleLabel {
-                color: #FFFFFF;
-                font-family: "Bitstream Charter", "DejaVu Serif", serif;
-                font-size: 20px;
-                font-weight: bold;
-            }
-            QLabel#subtitleLabel {
-                color: #D7E7FA;
-                font-size: 11px;
-            }
-            QLabel#fieldLabel {
-                color: #000000;
-                font-weight: bold;
-            }
-            QGroupBox {
-                font-weight: bold;
-                color: #000000;
-                background-color: #E9E7DE;
-                border: 1px solid #8D938F;
-                border-radius: 3px;
-                margin-top: 10px;
-                padding: 12px 10px 10px 10px;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 5px;
-                left: 8px;
-                background-color: #D7D4C8;
-                color: #000000;
-            }
-            QPushButton {
-                background-color: #F6F5F0;
-                color: #000000;
-                border: 1px solid #66717D;
-                border-top-color: #FFFFFF;
-                border-left-color: #FFFFFF;
-                border-radius: 2px;
-                padding: 6px 14px;
-                min-width: 92px;
-            }
-            QPushButton:hover {
-                background-color: #FFFFFF;
-                border-color: #24558F;
-                color: #000000;
-            }
-            QPushButton:pressed {
-                background-color: #D9D9D4;
-                border-top-color: #66717D;
-                border-left-color: #66717D;
-                border-bottom-color: #FFFFFF;
-                border-right-color: #FFFFFF;
-                color: #000000;
-            }
-            QPushButton:disabled {
-                background-color: #E1E0DB;
-                color: #8B8B86;
-                border-color: #A6A6A1;
-            }
-            QPushButton#convertButton {
-                background-color: #1E5799;
-                color: #FFFFFF;
-                border-color: #0C356B;
-                border-top-color: #6FA4D9;
-                font-weight: bold;
-                font-size: 13px;
-            }
-            QPushButton#convertButton:hover {
-                background-color: #2866AA;
-            }
-            QPushButton#convertButton:disabled {
-                background-color: #1E5799;
-                color: #FFFFFF;
-            }
-            QComboBox {
-                background-color: #FFFFFF;
-                color: #000000;
-                border: 1px solid #77818B;
-                border-radius: 2px;
-                padding: 6px 28px 6px 8px;
-                min-width: 150px;
-            }
-            QComboBox:hover, QComboBox:focus {
-                border-color: #24558F;
-            }
-            QComboBox::drop-down {
-                width: 22px;
-                border-left: 1px solid #A9AFB4;
-                background-color: #E3E5E3;
-            }
-            QComboBox QAbstractItemView {
-                background-color: #FFFFFF;
-                color: #000000;
-                border: 1px solid #64717F;
-                selection-background-color: #2B66A4;
-                selection-color: #FFFFFF;
-            }
-            QLineEdit {
-                background-color: #FFFFFF;
-                color: #000000;
-                border: 1px solid #77818B;
-                border-radius: 2px;
-                padding: 6px 8px;
-                selection-background-color: #2B66A4;
-                selection-color: #FFFFFF;
-            }
-            QLineEdit:hover, QLineEdit:focus {
-                border-color: #24558F;
-            }
-            QCheckBox {
-                color: #000000;
-                spacing: 7px;
-                padding: 2px 0;
-            }
-            QCheckBox::indicator {
-                width: 14px;
-                height: 14px;
-            }
-            QCheckBox::indicator:unchecked {
-                border: 1px solid #697682;
-                border-top-color: #4F5B66;
-                background-color: #FFFFFF;
-            }
-            QCheckBox::indicator:checked {
-                border: 1px solid #315982;
-                background-color: #FFFFFF;
-                image: url(__CHECKMARK__);
-            }
-            QProgressBar {
-                border: 1px solid #78838B;
-                border-radius: 2px;
-                text-align: center;
-                background-color: #F8F8F6;
-                color: #000000;
-                min-height: 18px;
-            }
-            QProgressBar::chunk {
-                background-color: #3B78B4;
-                width: 8px;
-            }
-            QProgressBar#animatedProgress::chunk {
-                background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00,
-                    stop:0.6 #00FF00, stop:0.8 #0000FF, stop:1 #8B00FF);
-                width: 12px;
-                margin: 1px;
-            }
-            QLabel {
-                color: #000000;
-            }
-            QLabel#inputValue {
-                background-color: #FFFFFF;
-                border: 1px solid #8C969E;
-                border-radius: 2px;
-                padding: 7px 8px;
-                color: #000000;
-                min-height: 20px;
-            }
-            QLabel#outputValue {
-                background-color: #FFFFFF;
-                color: #000000;
-                padding: 5px 2px;
-                font-style: italic;
-                min-height: 20px;
-                border-radius: 2px;
-            }
-            QListWidget {
-                background-color: #FFFFFF;
-                color: #000000;
-                border: 1px solid #77818B;
-                border-radius: 2px;
-            }
-            QListWidget::item {
-                padding: 4px;
-            }
-            QListWidget::item:selected {
-                background-color: #2B66A4;
-                color: #FFFFFF;
-            }
-            QMenuBar {
-                background-color: #E9E7DE;
-                color: #000000;
-            }
-            QMenuBar::item:selected {
-                background-color: #2B66A4;
-                color: #FFFFFF;
-            }
-            QMenu {
-                background-color: #E9E7DE;
-                color: #000000;
-                border: 1px solid #8D938F;
-            }
-            QMenu::item:selected {
-                background-color: #2B66A4;
-                color: #FFFFFF;
-            }
-            QStatusBar {
-                background-color: #E7E5DD;
-                border-top: 1px solid #A9AAA4;
-                color: #000000;
-            }
-            QToolTip {
-                background-color: #FFFFE1;
-                color: #000000;
-                border: 1px solid #8D7B35;
-            }
-            QMessageBox, QDialog {
-                background-color: #E9E7DE;
-                color: #000000;
-            }
-            QMessageBox QLabel, QMessageBox QLabel#qt_msgbox_label,
-            QMessageBox QLabel#qt_msgboxex_icon_label {
-                background-color: transparent;
-                color: #000000;
-                font-family: "DejaVu Sans", "Trebuchet MS", sans-serif;
-            }
-            QMessageBox QPushButton {
-                background-color: #F6F5F0;
-                color: #000000;
-                border: 1px solid #607080;
-                border-top-color: #FFFFFF;
-                border-left-color: #FFFFFF;
-                min-width: 88px;
-                padding: 6px 16px;
-            }
-            QMessageBox QPushButton:hover {
-                background-color: #FFFFFF;
-                color: #000000;
-                border-color: #24558F;
-            }
-        """.replace("__CHECKMARK__", checkmark_url))
-        # QMessageBox instances are top-level windows, so also apply the
-        # palette globally to keep their text readable under dark system themes.
-        QApplication.instance().setStyleSheet(self.styleSheet())
+        # Apply default theme
+        self._current_theme = DEFAULT_THEME
+        self._apply_theme(DEFAULT_THEME)
         
         self._setup_ui()
         self._worker: Optional[ConversionWorker] = None
@@ -394,7 +295,6 @@ class MidiToItGui(QMainWindow):
         custom_output_layout.addWidget(custom_output_label)
         self.custom_output_edit = QLineEdit()
         self.custom_output_edit.setPlaceholderText("Leave empty for auto-generated name")
-        self.custom_output_edit.setStyleSheet("background-color: #FFFFFF; color: #000000;")
         self.custom_output_edit.textChanged.connect(self._update_output_label)
         custom_output_layout.addWidget(self.custom_output_edit, 1)
         file_layout.addLayout(custom_output_layout)
@@ -421,7 +321,6 @@ class MidiToItGui(QMainWindow):
         song_name_layout.addWidget(song_name_label)
         self.song_name_edit = QLineEdit()
         self.song_name_edit.setPlaceholderText("Converted MIDI")
-        self.song_name_edit.setStyleSheet("background-color: #FFFFFF; color: #000000;")
         song_name_layout.addWidget(self.song_name_edit, 1)
         options_layout.addLayout(song_name_layout)
 
@@ -483,8 +382,13 @@ class MidiToItGui(QMainWindow):
         self._on_direction_changed()
     
     def _create_menu_bar(self):
-        """Create the menu bar with Help menu."""
+        """Create the menu bar with Help and Settings menus."""
         menubar = self.menuBar()
+        
+        settings_menu = menubar.addMenu("Settings")
+        theme_action = QAction("Themes...", self)
+        theme_action.triggered.connect(self._show_theme_dialog)
+        settings_menu.addAction(theme_action)
         
         help_menu = menubar.addMenu("Help")
         
@@ -621,6 +525,380 @@ class MidiToItGui(QMainWindow):
         msg.setWindowTitle("Help")
         msg.setText(help_text)
         msg.exec()
+    
+    def _show_theme_dialog(self):
+        """Show theme selection dialog."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Themes")
+        layout = QFormLayout(dialog)
+        
+        theme_combo = QComboBox()
+        theme_combo.addItems(THEMES.keys())
+        current_theme = getattr(self, '_current_theme', DEFAULT_THEME)
+        theme_combo.setCurrentText(current_theme)
+        layout.addRow("Theme:", theme_combo)
+        
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addRow(buttons)
+        
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            selected_theme = theme_combo.currentText()
+            self._current_theme = selected_theme
+            self._apply_theme(selected_theme)
+            self.status_bar.showMessage(f"Theme changed to: {selected_theme}")
+    
+    def _show_settings_dialog(self):
+        """Show settings dialog."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Settings")
+        layout = QFormLayout(dialog)
+        
+        # Theme selection
+        theme_combo = QComboBox()
+        theme_combo.addItems(THEMES.keys())
+        current_theme = getattr(self, '_current_theme', DEFAULT_THEME)
+        theme_combo.setCurrentText(current_theme)
+        theme_combo.currentTextChanged.connect(lambda t: self._apply_theme(t))
+        layout.addRow("Theme:", theme_combo)
+        
+        # Rows per pattern
+        rows_spin = QSpinBox()
+        rows_spin.setRange(32, 256)
+        rows_spin.setSingleStep(32)
+        rows_spin.setValue(getattr(self, '_rows_per_pattern', 64))
+        layout.addRow("Rows per pattern:", rows_spin)
+        
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addRow(buttons)
+        
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self._current_theme = theme_combo.currentText()
+            self._rows_per_pattern = rows_spin.value()
+            self.status_bar.showMessage(f"Settings saved: {self._current_theme}")
+    
+    def _apply_theme(self, theme_name: str):
+        """Apply the selected theme to the application."""
+        if theme_name not in THEMES:
+            theme_name = DEFAULT_THEME
+        theme = THEMES[theme_name]
+        
+        qapp = QApplication.instance()
+        qapp.setProperty("midi2it_theme", theme_name)
+        
+        # Update window palette
+        palette = QPalette()
+        palette.setColor(QPalette.ColorRole.Window, QColor(theme["window_bg"]))
+        palette.setColor(QPalette.ColorRole.WindowText, QColor(theme["text"]))
+        palette.setColor(QPalette.ColorRole.Base, QColor(theme["input_bg"]))
+        palette.setColor(QPalette.ColorRole.AlternateBase, QColor(theme["background"]))
+        palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(theme["window_bg"]))
+        palette.setColor(QPalette.ColorRole.ToolTipText, QColor(theme["text"]))
+        palette.setColor(QPalette.ColorRole.Text, QColor(theme["text"]))
+        palette.setColor(QPalette.ColorRole.Button, QColor(theme["button_bg"]))
+        palette.setColor(QPalette.ColorRole.ButtonText, QColor(theme["button_text"]))
+        palette.setColor(QPalette.ColorRole.BrightText, QColor(theme["accent"]))
+        palette.setColor(QPalette.ColorRole.Link, QColor(theme["accent"]))
+        palette.setColor(QPalette.ColorRole.Highlight, QColor(theme["accent"]))
+        palette.setColor(QPalette.ColorRole.HighlightedText, QColor(theme["window_bg"]))
+        qapp.setPalette(palette)
+        
+        # Update application font
+        font = QFont(theme["font"], theme["font_size"])
+        qapp.setFont(font)
+        
+        # Update stylesheet for custom widgets
+        self._update_stylesheet_for_theme(theme)
+    
+    def _update_stylesheet_for_theme(self, theme: dict):
+        """Update the stylesheet based on the current theme."""
+        bg = theme["background"]
+        window_bg = theme["window_bg"]
+        text = theme["text"]
+        button_bg = theme["button_bg"]
+        button_text = theme["button_text"]
+        input_bg = theme["input_bg"]
+        border = theme["border"]
+        title_bg = theme["title_bg"]
+        title_text = theme["title_text"]
+        accent = theme["accent"]
+        
+        # Determine if we need light or dark text for buttons based on background
+        def contrast_color(hex_color):
+            c = QColor(hex_color)
+            luminance = (0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue()) / 255
+            return "#FFFFFF" if luminance < 0.5 else "#000000"
+        
+        btn_text = contrast_color(button_bg)
+        title_btn_text = contrast_color(title_bg)
+        
+        self.setStyleSheet(f"""
+            QMainWindow {{
+                background-color: {bg};
+            }}
+            QWidget {{
+                color: {text};
+                font-family: "{theme['font']}";
+                font-size: {theme['font_size']}px;
+            }}
+            QFrame#titlePanel {{
+                background-color: {title_bg};
+                border: 2px solid {border};
+                border-bottom-color: {accent};
+            }}
+            QLabel#titleLabel {{
+                color: {title_text};
+                font-family: "{theme['font']}";
+                font-size: 20px;
+                font-weight: bold;
+            }}
+            QLabel#subtitleLabel {{
+                color: {text};
+                font-size: 11px;
+            }}
+            QLabel#fieldLabel {{
+                color: {text};
+                font-weight: bold;
+            }}
+            QGroupBox {{
+                font-weight: bold;
+                color: {text};
+                background-color: {window_bg};
+                border: 1px solid {border};
+                border-radius: 3px;
+                margin-top: 10px;
+                padding: 12px 10px 10px 10px;
+            }}
+            QGroupBox::title {{
+                subcontrol-origin: margin;
+                subcontrol-position: top left;
+                padding: 0 5px;
+                left: 8px;
+                background-color: {bg};
+                color: {text};
+            }}
+            QPushButton {{
+                background-color: {button_bg};
+                color: {btn_text};
+                border: 1px solid {border};
+                border-top-color: {contrast_color(button_bg)};
+                border-left-color: {contrast_color(button_bg)};
+                border-radius: 2px;
+                padding: 6px 14px;
+                min-width: 92px;
+            }}
+            QPushButton:hover {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QPushButton:pressed {{
+                background-color: {theme['background']};
+                color: {text};
+            }}
+            QPushButton:disabled {{
+                background-color: {theme['background']};
+                color: {border};
+            }}
+            QPushButton#convertButton {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+                border-color: {border};
+                font-weight: bold;
+                font-size: 13px;
+            }}
+            QPushButton#convertButton:hover {{
+                background-color: {text};
+                color: {window_bg};
+            }}
+            QComboBox {{
+                background-color: {input_bg};
+                color: {text};
+                border: 1px solid {border};
+                border-radius: 2px;
+                padding: 6px 28px 6px 8px;
+                min-width: 150px;
+            }}
+            QComboBox:hover, QComboBox:focus {{
+                border-color: {accent};
+            }}
+            QComboBox::drop-down {{
+                width: 22px;
+                border-left: 1px solid {border};
+                background-color: {button_bg};
+            }}
+            QComboBox QAbstractItemView {{
+                background-color: {input_bg};
+                color: {text};
+                border: 1px solid {border};
+                selection-background-color: {accent};
+                selection-color: {contrast_color(accent)};
+            }}
+            QLineEdit {{
+                background-color: {input_bg};
+                color: {text};
+                border: 1px solid {border};
+                border-radius: 2px;
+                padding: 6px 8px;
+                selection-background-color: {accent};
+                selection-color: {contrast_color(accent)};
+            }}
+            QLineEdit:hover, QLineEdit:focus {{
+                border-color: {accent};
+            }}
+            QCheckBox {{
+                color: {text};
+                spacing: 7px;
+                padding: 2px 0;
+            }}
+            QCheckBox::indicator {{
+                width: 14px;
+                height: 14px;
+            }}
+            QCheckBox::indicator:unchecked {{
+                border: 1px solid {border};
+                background-color: {input_bg};
+            }}
+            QCheckBox::indicator:checked {{
+                border: 1px solid {accent};
+                background-color: {accent};
+            }}
+            QProgressBar {{
+                border: 1px solid {border};
+                border-radius: 2px;
+                text-align: center;
+                background-color: {input_bg};
+                color: {text};
+                min-height: 18px;
+            }}
+            QProgressBar::chunk {{
+                background-color: {accent};
+                width: 8px;
+            }}
+            QProgressBar#animatedProgress::chunk {{
+                background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #FF0000, stop:0.2 #FF7F00, stop:0.4 #FFFF00,
+                    stop:0.6 #00FF00, stop:0.8 #0000FF, stop:1 #8B00FF);
+                width: 12px;
+                margin: 1px;
+            }}
+            QLabel {{
+                color: {text};
+            }}
+            QLabel#inputValue {{
+                background-color: {input_bg};
+                border: 1px solid {border};
+                border-radius: 2px;
+                padding: 7px 8px;
+                color: {text};
+                min-height: 20px;
+            }}
+            QLabel#outputValue {{
+                background-color: {input_bg};
+                color: {text};
+                padding: 5px 2px;
+                font-style: italic;
+                min-height: 20px;
+                border-radius: 2px;
+            }}
+            QListWidget {{
+                background-color: {input_bg};
+                color: {text};
+                border: 1px solid {border};
+                border-radius: 2px;
+            }}
+            QListWidget::item {{
+                padding: 4px;
+            }}
+            QListWidget::item:selected {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QMenuBar {{
+                background-color: {window_bg};
+                color: {text};
+            }}
+            QMenuBar::item:selected {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QMenu {{
+                background-color: {window_bg};
+                color: {text};
+                border: 1px solid {border};
+            }}
+            QMenu::item:selected {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QStatusBar {{
+                background-color: {window_bg};
+                border-top: 1px solid {border};
+                color: {text};
+            }}
+            QToolTip {{
+                background-color: {window_bg};
+                color: {text};
+                border: 1px solid {border};
+            }}
+            QMessageBox, QDialog {{
+                background-color: {window_bg};
+                color: {text};
+            }}
+            QMessageBox QLabel, QMessageBox QLabel#qt_msgbox_label,
+            QMessageBox QLabel#qt_msgboxex_icon_label {{
+                background-color: transparent;
+                color: {text};
+                font-family: "{theme['font']}";
+                font-size: {theme['font_size']}px;
+            }}
+            QMessageBox QPushButton {{
+                background-color: {button_bg};
+                color: {btn_text};
+                border: 1px solid {border};
+                border-top-color: {contrast_color(button_bg)};
+                border-left-color: {contrast_color(button_bg)};
+                min-width: 88px;
+                padding: 6px 16px;
+            }}
+            QMessageBox QPushButton:hover {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QFileDialog {{
+                background-color: {window_bg};
+                color: {text};
+            }}
+            QFileDialog QLabel, QFileDialog QCheckBox {{
+                color: {text};
+            }}
+            QFileDialog QLineEdit, QFileDialog QComboBox {{
+                background-color: {input_bg};
+                color: {text};
+                border: 1px solid {border};
+                padding: 3px;
+            }}
+            QFileDialog QPushButton {{
+                min-width: 75px;
+                padding: 4px 10px;
+                background-color: {button_bg};
+                color: {btn_text};
+                border: 1px solid {border};
+                border-radius: 2px;
+            }}
+            QFileDialog QPushButton:hover {{
+                background-color: {accent};
+                color: {contrast_color(accent)};
+            }}
+            QFileDialog QListView, QFileDialog QTreeView {{
+                background-color: {input_bg};
+                color: {text};
+                selection-background-color: {accent};
+                selection-color: {contrast_color(accent)};
+            }}
+        """)
     
     def dragEnterEvent(self, event):
         """Handle drag enter events."""
