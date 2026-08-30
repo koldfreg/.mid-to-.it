@@ -516,8 +516,8 @@ class MidiToItGui(QMainWindow):
             }}
         """)
         
-        if self.convert_all_btn.isVisible():
-            self.convert_all_btn.setStyleSheet(f"""
+        if self.convert_multiple_btn.isVisible():
+            self.convert_multiple_btn.setStyleSheet(f"""
                 QPushButton {{
                     background-color: {color.name()};
                     color: #FFFFFF;
@@ -564,8 +564,8 @@ class MidiToItGui(QMainWindow):
                 background-color: #2866AA;
             }
         """)
-        if self.convert_all_btn.isVisible():
-            self.convert_all_btn.setStyleSheet("""
+        if self.convert_multiple_btn.isVisible():
+            self.convert_multiple_btn.setStyleSheet("""
                 QPushButton {
                     background-color: #F6F5F0;
                     color: #000000;
