@@ -1,4 +1,4 @@
-# MIDI ↔ IT Converter
+# MID2IT
 
 A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, preserving the musical content by extracting samples from a bundled SoundFont (FluidR3_GM.sf2).
 
@@ -137,17 +137,18 @@ May work in other trackers supporting Impulse Tracker format:
 
 ### Critical
 - **IT → MIDI conversion is basic** — Note data, programs, tempo, and basic CC are exported, but advanced effects and instrument data may not be fully preserved
-- **MilkyTracker file loading** — Some users report "File cannot be loaded/invalid filename" errors when opening converted files directly in MilkyTracker's file browser. Workaround: use SchismTracker, or move files to paths without special characters/spaces
+- **MilkyTracker file loading** — Some users report "File cannot be loaded/invalid filename" errors when opening converted files directly in MilkyTracker's file browser. Workaround: use SchismTracker, or move files to paths without special characters/spaces. Filename sanitization is now applied automatically.
 
 ### Moderate
 - **Sample data accuracy** — Extracted samples may not always perfectly match the original SoundFont due to looping/rendering approximations
 - **CC effect limits** — Only one effect can be applied per note-on event; combined CC changes (e.g., pan + modulation simultaneously) may not all be preserved
-- **Tempo effect placement** — If all 64 channels are occupied on a row, tempo effects may fail to insert
+- **Tempo effect placement** — If all 64 channels are occupied on a row, tempo effects may fail to insert. Bounds checking has been added to prevent crashes, but the underlying limitation remains.
 
 ### Minor
 - **Large file sizes** — IT files with many samples can be very large (50+ MB for full songs)
 - **No undo/redo** — GUI does not support conversion history
 - **Windows compatibility** — Not tested on Windows; paths and Fluidsynth integration may need adjustments
+- **Screenshots** — App screenshots are not yet included in this README. They will be added in a future update.
 
 ## Notes
 
