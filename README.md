@@ -14,11 +14,12 @@ A Python GUI tool to convert MIDI files to Impulse Tracker (.IT) module files, p
 - **Progress tracking**: Real-time conversion progress with detailed statistics
 - **Custom naming**: Set custom output filename and song name inside the IT module
 - **Drag-and-drop**: Drop files directly onto the window for quick conversion
-- **Batch conversion**: Queue multiple files and convert them all at once
+- **Batch conversion**: Select multiple files at once with CTRL+click via "Convert Multiple Files..." button
 - **In-app help**: Documentation and troubleshooting built into the Help menu
 - **Filename sanitization**: Automatically cleans filenames for tracker compatibility
 - **Audio preview**: Listen to MIDI files before converting using FluidSynth
 - **Portable builds**: Build scripts included for Windows, Linux, and macOS binaries
+- **10 built-in themes**: From Windows XP to Cyber-Y2K, Vaporwave, Matrix, and more — toggleable from Settings → Themes
 
 ## Requirements
 
@@ -101,6 +102,23 @@ Converted files are automatically saved to your system's Downloads folder:
 - Linux: `~/Downloads/`
 - Windows: `%USERPROFILE%\Downloads`
 - macOS: `~/Downloads`
+
+## Themes
+
+The application includes 10 built-in themes accessible via **Settings → Themes**:
+
+| Theme | Style |
+|-------|-------|
+| Windows 95/98 Classic | Teal background, gray frames, 16-color icons |
+| Frutiger Aero | Glossy textures, glass windows, vibrant blues/greens |
+| Cyber-Y2K (Matrix) | Black interface, glowing green terminal text |
+| Vaporwave & Future Funk | Pastel pink/blue grids, 3D glitch art |
+| Retro Anime / City Pop | Pastel landscapes, pixelated anime frames |
+| Neumorphism / Liquid Metal | Chrome, silver, metallic 3D bubbles |
+| Glitch Art & VHS | Scanlines, chromatic aberration, retro media skins |
+| Windows XP Nostalgia | Bliss green hills, blue Luna taskbar |
+| Early Web / GeoCities | Tile patterns, animated GIFs, pixelated fonts |
+| Hardware Transparent | Frosted glass, iMac G3-style transparency |
 
 ## Supported Trackers
 
