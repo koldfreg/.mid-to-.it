@@ -175,6 +175,9 @@ class ItToMidiConverter:
             initial_speed = data[51]
             initial_tempo = data[52]
             
+            # Read order list
+            order_list = list(data[192:192+num_orders])
+            
             # Read parapointers
             offset = 192 + num_orders
             inst_ptrs = []
@@ -206,7 +209,7 @@ class ItToMidiConverter:
             
             # Build MIDI events from patterns in order
             events = self._build_midi_events(
-                patterns, num_orders, initial_tempo, initial_speed, ticks_per_beat
+                patterns, order_list, num_patterns, initial_tempo, initial_speed, ticks_per_beat
             )
             
             self._progress("Writing MIDI file...", 0.8)
@@ -284,21 +287,33 @@ class ItToMidiConverter:
                 ch_num = (ch_byte & 0x7F) - 1
                 if ch_num < 0 or ch_num >= 64:
                     continue
+                if idx >= len(payload):
+                    break
                 mask = payload[idx]
                 idx += 1
                 event = {}
                 if mask & 0x01:
+                    if idx >= len(payload):
+                        break
                     event['note'] = payload[idx]
                     idx += 1
                 if mask & 0x02:
+                    if idx >= len(payload):
+                        break
                     event['instrument'] = payload[idx]
                     idx += 1
                 if mask & 0x04:
+                    if idx >= len(payload):
+                        break
                     event['volume'] = payload[idx]
                     idx += 1
                 if mask & 0x08:
+                    if idx >= len(payload):
+                        break
                     effect = payload[idx]
                     idx += 1
+                    if idx >= len(payload):
+                        break
                     effect_param = payload[idx]
                     idx += 1
                     event['effect'] = effect
@@ -307,8 +322,8 @@ class ItToMidiConverter:
             rows.append(row)
         return rows
     
-    def _build_midi_events(self, patterns: dict, num_orders: int, initial_tempo: int, 
-                           initial_speed: int, ticks_per_beat: int) -> List[Tuple[int, str, ...]]:
+    def _build_midi_events(self, patterns: dict, order_list: list, num_patterns: int,
+                           initial_tempo: int, initial_speed: int, ticks_per_beat: int) -> List[Tuple[int, str, ...]]:
         """Build a list of MIDI events from IT patterns.
         
         Returns list of (absolute_tick, event_type, *args) tuples.
@@ -326,8 +341,9 @@ class ItToMidiConverter:
         
         absolute_row = 0
         
-        for order_idx in range(num_orders):
-            pat_idx = order_idx  # In simple cases, order list is just 0,1,2,...
+        for order_idx, pat_idx in enumerate(order_list):
+            if pat_idx >= num_patterns:
+                continue
             if pat_idx not in patterns:
                 continue
             

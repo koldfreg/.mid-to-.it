@@ -1007,11 +1007,12 @@ class MidiToItGui(QMainWindow):
         """Process the next file in the batch."""
         if self._batch_index >= len(self._batch_files):
             self._stop_animations()
+            self._batch_files.clear()
             self.setEnabled(True)
             self.convert_btn.setText("Convert")
             self.progress_bar.setVisible(False)
             QMessageBox.information(self, "Batch Complete", 
-                f"Converted {len(self._batch_files)} files successfully!")
+                "All files have been processed!")
             return
         
         item = self._batch_files[self._batch_index]
@@ -1118,7 +1119,8 @@ class MidiToItGui(QMainWindow):
     @Slot(object)
     def _on_conversion_finished(self, result):
         """Handle conversion completion."""
-        if self._batch_files:
+        was_batch = bool(self._batch_files)
+        if was_batch:
             self._on_batch_file_finished(result)
             return
         
