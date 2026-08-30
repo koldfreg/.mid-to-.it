@@ -11,6 +11,12 @@ test*.mid
 test*.it
 *.wav
 
+# Build artifacts
+AppDir/
+*.AppImage
+*.spec
+*.desktop
+
 # IDE
 .vscode/
 .idea/

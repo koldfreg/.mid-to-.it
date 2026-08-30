@@ -67,6 +67,26 @@ chmod +x build_macos.sh
 
 The executable will be created in the `dist/` folder.
 
+## Download
+
+Pre-built binaries are available on SourceForge:
+
+- **SourceForge project page**: https://sourceforge.net/projects/mid2it/
+- **Windows**: `MID2IT.exe`
+- **Linux**: `MID2IT` binary / `MID2IT-x86_64.AppImage`
+- **macOS**: `MID2IT.app`
+
+### Uploading to SourceForge
+
+1. Build the binaries using the scripts in this repository
+2. Go to your SourceForge project → **Files** tab
+3. Click **Add Folder** and create a version folder, e.g. `MID2IT v1.0`
+4. Click **Add Files** inside that folder and upload:
+   - `dist/MID2IT.exe` (Windows)
+   - `dist/MID2IT` (Linux binary)
+   - `dist/MID2IT.app` or `.dmg` (macOS)
+5. Publish the release
+
 ## Usage
 
 ### GUI Mode
@@ -119,6 +139,16 @@ The application includes 10 built-in themes accessible via **Settings → Themes
 | Windows XP Nostalgia | Bliss green hills, blue Luna taskbar |
 | Early Web / GeoCities | Tile patterns, animated GIFs, pixelated fonts |
 | Hardware Transparent | Frosted glass, iMac G3-style transparency |
+
+## Screenshots
+
+> **Note:** Screenshots are not yet included. Add your own captures to the `docs/screenshots/` folder and update the links below.
+
+| Theme | Preview |
+|-------|---------|
+| Windows XP Nostalgia | `docs/screenshots/xp-nostalgia.png` |
+| Cyber-Y2K (Matrix) | `docs/screenshots/cyber-y2k.png` |
+| Vaporwave & Future Funk | `docs/screenshots/vaporwave.png` |
 
 ## Supported Trackers
 
