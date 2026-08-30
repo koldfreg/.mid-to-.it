@@ -763,7 +763,8 @@ class MidiToItGui(QMainWindow):
             }}
             QCheckBox::indicator:checked {{
                 border: 1px solid {accent};
-                background-color: {accent};
+                background-color: {input_bg};
+                image: url(__CHECKMARK__);
             }}
             QProgressBar {{
                 border: 1px solid {border};
@@ -898,7 +899,7 @@ class MidiToItGui(QMainWindow):
                 selection-background-color: {accent};
                 selection-color: {contrast_color(accent)};
             }}
-        """)
+        """.replace("__CHECKMARK__", get_asset_path("checkmark.svg").as_posix()))
     
     def dragEnterEvent(self, event):
         """Handle drag enter events."""
