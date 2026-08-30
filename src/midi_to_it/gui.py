@@ -455,6 +455,7 @@ class MidiToItGui(QMainWindow):
         # Batch conversion state
         self._batch_files = []
         self._batch_index = 0
+        self._batch_mode = False
         
         # Animation state
         self._animating = False
@@ -502,29 +503,18 @@ class MidiToItGui(QMainWindow):
         
         self._anim_frame += 1
         
-        # Pulse the convert button
+        # Pulse the active button only
         hue = (self._anim_frame * 8) % 360
         color = QColor.fromHsv(hue, 200, 180)
-        self.convert_btn.setStyleSheet(f"""
-            QPushButton#convertButton {{
+        target_btn = self.convert_multiple_btn if self._batch_mode else self.convert_btn
+        target_btn.setStyleSheet(f"""
+            QPushButton {{
                 background-color: {color.name()};
                 color: #FFFFFF;
-                border-color: #0C356B;
-                border-top-color: #6FA4D9;
+                border: 1px solid #0C356B;
                 font-weight: bold;
-                font-size: 13px;
             }}
         """)
-        
-        if self.convert_multiple_btn.isVisible():
-            self.convert_multiple_btn.setStyleSheet(f"""
-                QPushButton {{
-                    background-color: {color.name()};
-                    color: #FFFFFF;
-                    border: 1px solid #0C356B;
-                    font-weight: bold;
-                }}
-            """)
     
     def _title_animation_tick(self):
         """Animate window title with music emojis during conversion."""
@@ -550,22 +540,24 @@ class MidiToItGui(QMainWindow):
         self._title_timer.stop()
         self.setWindowTitle(self._original_window_title)
         
-        # Reset button styles
-        self.convert_btn.setStyleSheet("""
-            QPushButton#convertButton {
-                background-color: #1E5799;
-                color: #FFFFFF;
-                border-color: #0C356B;
-                border-top-color: #6FA4D9;
-                font-weight: bold;
-                font-size: 13px;
-            }
-            QPushButton#convertButton:hover {
-                background-color: #2866AA;
-            }
-        """)
-        if self.convert_multiple_btn.isVisible():
-            self.convert_multiple_btn.setStyleSheet("""
+        # Reset only the active button
+        target_btn = self.convert_multiple_btn if self._batch_mode else self.convert_btn
+        if target_btn == self.convert_btn:
+            target_btn.setStyleSheet("""
+                QPushButton#convertButton {
+                    background-color: #1E5799;
+                    color: #FFFFFF;
+                    border-color: #0C356B;
+                    border-top-color: #6FA4D9;
+                    font-weight: bold;
+                    font-size: 13px;
+                }
+                QPushButton#convertButton:hover {
+                    background-color: #2866AA;
+                }
+            """)
+        else:
+            target_btn.setStyleSheet("""
                 QPushButton {
                     background-color: #F6F5F0;
                     color: #000000;
@@ -1001,6 +993,7 @@ class MidiToItGui(QMainWindow):
             for f in selected_files
         ]
         self._batch_index = 0
+        self._batch_mode = True
         self._process_next_batch_file()
     
     def _process_next_batch_file(self):
@@ -1008,6 +1001,7 @@ class MidiToItGui(QMainWindow):
         if self._batch_index >= len(self._batch_files):
             self._stop_animations()
             self._batch_files.clear()
+            self._batch_mode = False
             self.setEnabled(True)
             self.convert_btn.setText("Convert")
             self.progress_bar.setVisible(False)
@@ -1100,6 +1094,7 @@ class MidiToItGui(QMainWindow):
         self.progress_bar.setVisible(True)
         self.progress_bar.setValue(0)
         self.status_bar.showMessage("Starting conversion...")
+        self._batch_mode = False
         
         # Start animations
         self._start_animations()
