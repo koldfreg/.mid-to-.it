@@ -1,4 +1,4 @@
-"""XP-style PySide6 GUI for MIDI ↔ IT converter."""
+"""XP-style PySide6 GUI for MID2IT converter."""
 from pathlib import Path
 from typing import Optional
 import sys
@@ -201,7 +201,7 @@ class MidiToItGui(QMainWindow):
     
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("MIDI ↔ IT Converter")
+        self.setWindowTitle("MID2IT")
         self.setWindowIcon(get_app_icon())
         self.setMinimumSize(720, 780)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowCloseButtonHint)
@@ -228,7 +228,7 @@ class MidiToItGui(QMainWindow):
         title_layout = QVBoxLayout(title_panel)
         title_layout.setContentsMargins(16, 10, 16, 10)
         title_layout.setSpacing(1)
-        title_label = QLabel("MIDI ↔ IT Converter")
+        title_label = QLabel("MID2IT")
         title_label.setObjectName("titleLabel")
         title_font = QFont("Bitstream Charter", 18, QFont.Weight.Bold)
         title_label.setFont(title_font)
@@ -481,17 +481,17 @@ class MidiToItGui(QMainWindow):
     
     def _show_about(self):
         """Show about dialog."""
-        QMessageBox.about(self, "About MIDI ↔ IT Converter",
-            "MIDI ↔ IT Converter v1.0\n\n"
-            "A tool to convert MIDI files to Impulse Tracker (.IT) modules "
-            "and back, preserving musical content through SoundFont extraction.\n\n"
-            "GitHub: https://github.com/koldfreg/.mid-to-.it"
+            QMessageBox.about(self, "About MID2IT",
+                "MID2IT v1.0\n\n"
+                "A tool to convert MIDI files to Impulse Tracker (.IT) modules "
+                "and back, preserving musical content through SoundFont extraction.\n\n"
+                "GitHub: https://github.com/koldfreg/MID2IT"
         )
     
     def _show_help(self):
         """Show help documentation."""
         help_text = """
-        <h2>MIDI ↔ IT Converter Help</h2>
+        <h2>MID2IT Help</h2>
         
         <h3>Basic Usage</h3>
         <ol>
@@ -1436,7 +1436,7 @@ def main():
         app = QApplication(sys.argv)
     
     # Set application properties for XP feel
-    app.setApplicationName("MIDI ↔ IT Converter")
+    app.setApplicationName("MID2IT")
     app.setApplicationVersion("1.0")
     app.setOrganizationName("TrackerTools")
     app.setWindowIcon(get_app_icon())

@@ -3,14 +3,14 @@
 
 set -e
 
-echo "Building MIDI to IT Converter for macOS..."
+echo "Building MID2IT for macOS..."
 
 # Clean previous builds
 rm -rf build dist
 
 # Build with PyInstaller
 pyinstaller \
-    --name "MIDI-to-IT-Converter" \
+    --name "MID2IT" \
     --windowed \
     --onefile \
     --add-data "src/midi_to_it:midi_to_it" \

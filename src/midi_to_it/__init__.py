@@ -1,2 +1,2 @@
-"""MIDI ↔ IT Converter - Main package."""
+"""MID2IT - Main package."""
 __version__ = "0.1.0"

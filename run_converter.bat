@@ -1,5 +1,5 @@
 @echo off
-REM MIDI to IT Converter Launcher Script for Windows
+REM MID2IT Launcher Script for Windows
 
 REM Get the directory where this script is located
 set "SCRIPT_DIR=%~dp0"
@@ -42,6 +42,6 @@ if errorlevel 1 (
 )
 
 REM Run the GUI application
-echo Starting MIDI ^<-> IT Converter...
+echo Starting MID2IT...
 python -m midi_to_it.gui
 pause

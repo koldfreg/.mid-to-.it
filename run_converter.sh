@@ -1,5 +1,5 @@
 #!/bin/bash
-# MIDI to IT Converter Launcher Script
+# MID2IT Launcher Script
 # Works on Linux and macOS
 
 # Get the directory where this script is located
@@ -41,5 +41,5 @@ if ! command -v fluidsynth &> /dev/null; then
 fi
 
 # Run the GUI application
-echo "Starting MIDI ↔ IT Converter..."
+echo "Starting MID2IT..."
 python -m midi_to_it.gui

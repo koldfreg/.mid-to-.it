@@ -1,14 +1,14 @@
 @echo off
 REM Build script for Windows using PyInstaller
 
-echo Building MIDI to IT Converter for Windows...
+echo Building MID2IT for Windows...
 
 REM Clean previous builds
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
 
 REM Build with PyInstaller
-pyinstaller --name "MIDI-to-IT-Converter" ^
+pyinstaller --name "MID2IT" ^
     --windowed ^
     --onefile ^
     --add-data "src\midi_to_it;midi_to_it" ^
